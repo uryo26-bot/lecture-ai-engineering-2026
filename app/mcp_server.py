@@ -13,6 +13,8 @@
 """
 
 import argparse
+import json
+import random
 
 from mcp.server.mcpserver import MCPServer
 
@@ -21,7 +23,7 @@ from app import tools
 # サーバーの名前と説明。クライアントに表示される（設定ファイル側のキー "glossary" とは別物）
 server = MCPServer(
     "aie2026-glossary",
-    instructions="AIE2026（AIエンジニアリング実践講座）の用語集と各回の要点を提供する。",
+    instructions="AIE2026（AIエンジニアリング実践講座）の用語集、各回の要点、確認クイズを提供する。",
 )
 
 # 第3回と同じ関数を、そのまま MCP のツールとして公開する。docstring と型ヒントが説明文になる
@@ -29,6 +31,21 @@ server.tool()(tools.search_glossary)
 
 # TODO(宿題・基礎): get_lecture_summary も公開しよう
 
+@server.tool()
+def make_quiz(lecture: int) -> str:
+    """指定した回の用語から確認問題を1問作り、**必ず「問題」と「答え」のみを返す。**
+
+    「第N回の確認問題を出して」のように、講義内容の復習問題を求められたときに使う。
+    """
+    terms = [term for term in tools.load_glossary() if term["lecture"] == lecture]
+    if not terms:
+        return f"第{lecture}回の用語が見つかりません。用語集にある回を指定してください。"
+
+    term = random.choice(terms)
+    return json.dumps(
+        {"question": f"「{term['term']}」の意味は？", "answer": term["definition"]},
+        ensure_ascii=False,
+    )
 
 def main() -> None:
     parser = argparse.ArgumentParser(description="用語集 MCP サーバー")
