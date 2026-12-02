@@ -4,19 +4,66 @@
 
 <!-- アカウント ID・メールアドレス・トークン・パスワード・画面の URL は書かないでください。`aws sts get-caller-identity` の `Arn` にはメールアドレスが含まれるので貼りません。終わらなかった STEP は、空欄のままでかまいません。 -->
 
-- STEP 3 の plan の最後の行：
+- STEP 3 の plan の最後の行：36 to add, 0 to change, 0 to destroy.
 - STEP 3 の plan のうち、`aws_lambda_function.chat` のブロック（`# aws_lambda_function.chat will be created` の行から、対応する `}` まで）：
 
-```text
+```
+# aws_lambda_function.chat will be created
+  + resource "aws_lambda_function" "chat" {
+      + architectures                  = (known after apply)
+      + arn                            = (known after apply)
+      + code_sha256                    = (known after apply)
+      + filename                       = "./.build/chat_lambda.zip"
+      + function_name                  = "simplechat-chat"
+      + handler                        = "index.lambda_handler"
+      + id                             = (known after apply)
+      + invoke_arn                     = (known after apply)
+      + last_modified                  = (known after apply)
+      + memory_size                    = 128
+      + package_type                   = "Zip"
+      + publish                        = false
+      + qualified_arn                  = (known after apply)
+      + qualified_invoke_arn           = (known after apply)
+      + region                         = "us-east-1"
+      + reserved_concurrent_executions = -1
+      + response_streaming_invoke_arn  = (known after apply)
+      + role                           = (known after apply)
+      + runtime                        = "python3.14"
+      + signing_job_arn                = (known after apply)
+      + signing_profile_version_arn    = (known after apply)
+      + skip_destroy                   = false
+      + source_code_hash               = "ViUGuAuVGZr3M5rOjdYeXB0JTR2TFVdsZfFalmfvEOc="
+      + source_code_size               = (known after apply)
+      + tags_all                       = {
+          + "Environment" = "Dev"
+          + "ManagedBy"   = "Terraform"
+          + "Project"     = "simplechat"
+        }
+      + timeout                        = 30
+      + version                        = (known after apply)
+
+      + environment {
+          + variables = {
+              + "MODEL_ID" = "us.amazon.nova-lite-v1:0"
+            }
+        }
+
+      + ephemeral_storage (known after apply)
+
+      + logging_config (known after apply)
+
+      + tracing_config (known after apply)
+    }
 
 ```
 
-- STEP 4 の apply の最後の行：
-- STEP 4 の `cloudfront_distribution_id`：
+- STEP 4 の apply の最後の行：36 added, 0 changed, 0 destroyed.
+- STEP 4 の `cloudfront_distribution_id`：E2CN5JHPINNKI2
 - STEP 5 のログイン前の API の結果（`curl` の 1 行目）：
 - STEP 5 の Lambda のログ（STEP 5 の手順 7 のコマンドで表示された行）：
 
-```text
+```
+Bedrock response: {"output": {"message": {"content": [{"text": "私について知りたい情報をいくつか提供しましょう：\n\n1. **名前と役割**：\n   - **名前**：私は「Open Assistant」と呼ばれています。これは、オープンソースのコミュニティによって開発・改善されているAIアシスタントです。\n   - **役割**：私の主な役割は、さまざまな質問に答え、情報を提供し、ユーザーのニーズに応じて対話することです。幅広いトピックに関する質問に対応できるよう設計されています。\n\n2. **機能と能力**：\n   - **自然言語処理**：会話を理解し、それに対して適切な回答を生成する能力があります。これにより、ユーザーとの自然な対話が可能です。\n   - **知識ベース**：多岐にわたるトピックに関する情報を持っており、それに基づいて質問に答えることができます。ただし、常に最新の情報ではない可能性があるため、特に重要な決定を行う際には、追加の情報源を確認することをお勧めします。\n   - **言語サポート**：複数の言語での対話が可能ですが、言語によっては対応が限られることがあります。\n\n3. **開発と更新**：\n   - **オープンソース**：オープンソースプロジェクトとして開発されており、世界中のボランティアや開発者によって継続的に改善されています。誰もが貢献できる仕組みになっています。\n   - **継続的な学習**：新しいデータや情報を学習し、それに基づいて回答の精度や品質を向上させるための継続的な更新が行われています。\n\n4. **プライバシーとセキュリティ**：\n   - **データ保護**：ユーザーのプライバシーを尊重し、対話内容を保存したり個人情報を収集したりすることはありません（ただし、特定のプラットフォームやサービスによっては異なるポリシーが適用される場合があります）。\n   - **セキュリティ対策**：開発・運用においてセキュリティ対策が施されており、データの安全性を確保するよう努めています。\n\n5. **制限と注意点**：\n   - **知識の限界**：人間の専門家と同等の知識を持っていることはありません。特に専門的なトピックや最新の動向については、信頼できる専門家や情報源に確認することをお勧めします。\n   - **バイアスと誤情報**：トレーニングデータに含まれるバイアスや誤情報が回答に反"}], "role": "assistant"}}, "stopReason": "max_tokens", "usage": {"inputTokens": 402, "outputTokens": 512, "totalTokens": 914, "cacheReadInputTokenCount": 0, "cacheWriteInputTokenCount": 0}}
 
 ```
 
