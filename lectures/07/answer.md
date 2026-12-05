@@ -73,7 +73,7 @@ Bedrock response: {"output": {"message": {"content": [{"text": "私について�
 
 <!-- 基礎・実装・発展1・発展2のどれか1つに取り組めば完了です。 -->
 
-- 取り組んだレベル：基礎 / 実装 / 発展1 / 発展2
+- 取り組んだレベル：発展1
 - やったこと：
 - 基礎の記録（動作・公開範囲・構成・月額試算。実装・発展1・発展2 は下の欄に書きます）：
 - AI ツールを使った箇所と、自分で確かめた範囲：
@@ -92,9 +92,32 @@ Bedrock response: {"output": {"message": {"content": [{"text": "私について�
 
 <!-- 発展1 に取り組んだ場合だけ書きます。API キーは書きません。 -->
 
-- 接続先と、使ったモデル：
+- 接続先と、使ったモデル：GeminiAPI（generativelanguage.googleapis.com）、gemini-3.5-flash-lite
+
 - API の仕様（認証・リクエストとレスポンスの形）：
+
+| 項目 | Bedrock（元のコード） | Gemini API（宿題で取り組んだコード） |
+| :---: | :---: | :---: |
+|呼び出し先|bedrock_client.invoke_model(modelId=...)|POST https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash-lite:generateContent|
+| 認証 | Lambda の実行ロール（IAM） | ヘッダー x-goog-api-key |
+| 会話履歴 | messages。役割は user・assistant | contents。役割は user・model |
+|質問本文|"content": [{"text": ...}]|"parts": [{"text": ...}]|
+|生成の設定|inferenceConfig（maxTokens・temperature など）|generationConfig（maxOutputTokens・temperature など）|
+|モデルの回答|output.message.content[0].text|candidates[0].content.parts[0].text|
+|トークン数|usage|usageMetadata|
+
 - API キーの渡し方：
+
+1.aws secretsmanager create-secretでシークレットを作成した
+
+2.simplechat/gemini-api-keyという名前をTerraformのdataで参照した
+
+3.Lambdaにsecretsmanager:GetSecretValue権限を付けた
+
+4.シークレットのARNを環境変数でLambdaに渡した
+
+5.コード内でget_secret_value()を使って読み出した
+
 - 観測した失敗と、その原因・修正の根拠：
 - 動作の結果（Lambda のログなど）：
 
