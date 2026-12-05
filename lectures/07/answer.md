@@ -73,11 +73,15 @@ Bedrock response: {"output": {"message": {"content": [{"text": "私について�
 
 <!-- 基礎・実装・発展1・発展2のどれか1つに取り組めば完了です。 -->
 
-- 取り組んだレベル：基礎 / 実装 / 発展1 / 発展2
-- やったこと：
+- 取り組んだレベル：発展1
+- やったこと：Gemini APIへ接続先を変更し、CloudFront経由で回答を取得した。Lambdaのログでプロバイダー、モデル名、トークン数、実行時間を確認した。
 - 基礎の記録（動作・公開範囲・構成・月額試算。実装・発展1・発展2 は下の欄に書きます）：
 - AI ツールを使った箇所と、自分で確かめた範囲：
-- 気づき・疑問：
+
+AIツールには、Geminiへ切り替えるためにMODEL_PROVIDERとBedrock/Geminiの呼び出し処理を分ける構成案、Terraformで必要になるSecrets Manager参照・IAM権限・環境変数、計画確認の手順を尋ねた。生成されたコード案はそのまま適用せず、index.py内の既存関数、ロール変換、応答解析、Terraformの差分を読んで理解し、必要箇所を自分で変更した。
+
+自分で確認した範囲は、Gemini APIへのローカルテスト、Secrets Managerへキーを保存したこと、Terraformのmodel_providerとmodel_idの設定、terraform validateとterraform planの成功、1対1のIAMポリシー変更、CloudFrontからの動作確認、LambdaログのUsing provider、Using model、Gemini token usage、REPORTである。
+- 気づき・疑問：外部APIではレスポンス形式、認証ヘッダー、生成設定、トークン数の項目が異なることを確認できた。
 
 ### 実装 の記録
 
@@ -92,11 +96,67 @@ Bedrock response: {"output": {"message": {"content": [{"text": "私について�
 
 <!-- 発展1 に取り組んだ場合だけ書きます。API キーは書きません。 -->
 
-- 接続先と、使ったモデル：
+- 接続先と、使ったモデル：GeminiAPI（generativelanguage.googleapis.com）、gemini-3.5-flash-lite
+
 - API の仕様（認証・リクエストとレスポンスの形）：
+
+| 項目 | Bedrock（元のコード） | Gemini API（宿題で取り組んだコード） |
+| :---: | :---: | :---: |
+|呼び出し先|bedrock_client.invoke_model(modelId=...)|POST https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash-lite:generateContent|
+| 認証 | Lambda の実行ロール（IAM） | ヘッダー x-goog-api-key |
+| 会話履歴 | messages。役割は user・assistant | contents。役割は user・model |
+|質問本文|"content": [{"text": ...}]|"parts": [{"text": ...}]|
+|生成の設定|inferenceConfig（maxTokens・temperature など）|generationConfig（maxOutputTokens・temperature など）|
+|モデルの回答|output.message.content[0].text|candidates[0].content.parts[0].text|
+|トークン数|usage|usageMetadata|
+
 - API キーの渡し方：
-- 観測した失敗と、その原因・修正の根拠：
+
+1.aws secretsmanager create-secretでシークレットを作成した
+
+2.simplechat/gemini-api-keyという名前をTerraformのdataで参照した
+
+3.Lambdaにsecretsmanager:GetSecretValue権限を付けた
+
+4.シークレットのARNを環境変数でLambdaに渡した
+
+5.コード内でget_secret_value()を使って読み出した
+
+- 観測した失敗と、その原因・修正の根拠：観測した失敗なし
 - 動作の結果（Lambda のログなど）：
+```
+実際の入力：こんにちは。回答中のモデルについて教えて
+実際の出力：こんにちは！私についてのご質問ですね。
+
+      私はGoogleが開発したAIアシスタントです。特定の固有名詞というよりは、Googleの最先端の大規模言語モデル（LLM）をベースに動作しています。
+
+      主な特徴や、私にできることは以下の通りです：
+
+      * **自然な対話**: 日本語をはじめとする多くの言語で、自然な会話や質問への回答ができます。
+
+      * **情報提供**: 科学、歴史、文化、日常の雑学など、幅広いトピックについてお答えします。
+
+      * **文章作成・編集**: メールの作成、ブログ記事の構成案、翻訳、要約、添削などが得意です。
+
+      * **アイデア出し**: ブレインストーミングの相手や、企画のアイデア出し、ネーミングの提案などもお手伝いします。
+
+      * **プログラミングサポート**: PythonやJavaScriptなど、さまざまな言語のコード作成やエラーチェックができます。
+
+      何かお手伝いできることはありますか？気になることや、聞いてみたいことがあれば何でも気軽に話しかけてくださいね！
+
+------------------------------------------------------------------------------------
+Using provider: gemini
+
+Using model: gemini-3.5-flash-lite
+
+Gemini token usage: {"promptTokenCount": 8, "candidatesTokenCount": 228, "totalTokenCount": 236}
+
+Duration: 3839.42 ms    
+Billed Duration: 4181 ms        
+Memory Size: 128 MB
+Max Memory Used: 91 MB   
+Init Duration: 341.42 ms
+```
 
 ### 発展2 の記録
 
