@@ -47,9 +47,26 @@ variable "project_name" {
 }
 
 variable "model_id" {
-  description = "Lambda から呼び出す Bedrock のモデル ID（推論プロファイル ID）"
+  description = "選択中のプロバイダーで使用するモデルID（Bedrockの場合は Bedrock のモデルID、Geminiの場合は Geminiのモデル名）"
   type        = string
   default     = "us.amazon.nova-lite-v1:0"
+}
+
+variable "model_provider" {
+  description = "Lambdaから呼び出すLLMプロバイダー"
+  type        = string
+  default     = "bedrock"
+
+  validation {
+    condition     = contains(["bedrock", "gemini"], var.model_provider)
+    error_message = "model_provider は bedrock または gemini を指定してください"
+  }
+}
+
+variable "gemini_secret_name" {
+  description = "Gemini APIキーを保存したSecrets Managerシークレット名"
+  type        = string
+  default     = "simplechat/gemini-api-key"
 }
 
 variable "lambda_timeout_seconds" {
